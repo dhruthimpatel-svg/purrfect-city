@@ -71,6 +71,17 @@ export function saveCity3DPrefs(prefs) {
 const DEFAULT_CAM_POS = new THREE.Vector3(2.2, 6.8, 25.0);
 const DEFAULT_TARGET = new THREE.Vector3(0.4, 2.0, -0.4);
 
+function getOverviewCamPos(aspect) {
+  if (aspect >= 1.35) return DEFAULT_CAM_POS.clone();
+  // Pull back smoothly on tablets & portrait phones so ALL 5 houses & Post Office fit inside view!
+  const zoomFactor = Math.min(2.45, Math.max(1.0, 1.55 / Math.max(0.4, aspect)));
+  return new THREE.Vector3(
+    0.4,
+    DEFAULT_TARGET.y + (DEFAULT_CAM_POS.y - DEFAULT_TARGET.y) * (0.9 + zoomFactor * 0.48),
+    DEFAULT_TARGET.z + (DEFAULT_CAM_POS.z - DEFAULT_TARGET.z) * zoomFactor
+  );
+}
+
 export function createCityEngine({
   hostEl,
   subjects = [],
@@ -119,15 +130,16 @@ export function createCityEngine({
 
   const width = hostEl.clientWidth || window.innerWidth;
   const height = hostEl.clientHeight || 600;
-  const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 220);
-  camera.position.copy(initialCamera?.cam || DEFAULT_CAM_POS);
+  const initAspect = width / Math.max(1, height);
+  const camera = new THREE.PerspectiveCamera(44, initAspect, 0.1, 260);
+  camera.position.copy(initialCamera?.cam || getOverviewCamPos(initAspect));
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(initialCamera?.target || DEFAULT_TARGET);
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
   controls.minDistance = 4.0;
-  controls.maxDistance = 46;
+  controls.maxDistance = 82;
   controls.maxPolarAngle = Math.PI * 0.468;
   controls.update();
 
@@ -1411,13 +1423,21 @@ export function createCityEngine({
       return { cam: camera.position.clone(), target: controls.target.clone() };
     },
     focusById(id) {
+      if (id === 'square') {
+        const w = hostEl.clientWidth || window.innerWidth;
+        const h = hostEl.clientHeight || 600;
+        flyTo(getOverviewCamPos(w / Math.max(1, h)), DEFAULT_TARGET);
+        return focusTargets.square.info;
+      }
       const target = focusTargets[id];
       if (!target) return null;
       flyTo(target.cam, target.target);
       return target.info;
     },
     resetView() {
-      flyTo(DEFAULT_CAM_POS, DEFAULT_TARGET);
+      const w = hostEl.clientWidth || window.innerWidth;
+      const h = hostEl.clientHeight || 600;
+      flyTo(getOverviewCamPos(w / Math.max(1, h)), DEFAULT_TARGET);
     },
     swingDoorOpen(subjectId, { onEntered } = {}) {
       const h = houseDoors.get(subjectId);

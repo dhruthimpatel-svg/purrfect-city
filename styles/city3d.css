@@ -413,14 +413,88 @@
 
 @media (max-width: 720px) {
   .city3d-stage {
-    height: calc(100vh - 118px);
-    min-height: 400px;
+    height: calc(100dvh - 108px);
+    min-height: 380px;
+  }
+  .c3d-top {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .c3d-pill {
+    padding: 5px 10px;
+    border-radius: 12px;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .c3d-title {
+    font-size: 0.84rem;
+  }
+  .c3d-sub {
+    font-size: 0.68rem;
+  }
+  .c3d-top > .c3d-actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .c3d-top > .c3d-actions::-webkit-scrollbar {
+    display: none;
+  }
+  .c3d-btn {
+    font-size: 0.72rem;
+    padding: 5px 9px;
+  }
+  .c3d-mode-switch {
+    flex-shrink: 0;
+  }
+  .c3d-mode-btn {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+  }
+  .c3d-bottom {
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+  .c3d-nav-stack {
+    width: 100%;
+    max-width: 100%;
+    gap: 5px;
+  }
+  .c3d-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .c3d-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .c3d-chip {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    padding: 4px 9px;
   }
   .c3d-hint {
-    font-size: 0.7rem;
+    display: none;
+  }
+  .c3d-roam-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding: 4px 8px;
   }
   .c3d-dpad {
-    display: grid;
+    bottom: 76px;
+    right: 10px;
   }
 }
 
