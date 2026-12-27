@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: purrfect-city
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
