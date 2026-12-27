@@ -73,8 +73,8 @@ const DEFAULT_TARGET = new THREE.Vector3(0.4, 2.0, -0.4);
 
 function getOverviewCamPos(aspect) {
   if (aspect >= 1.35) return DEFAULT_CAM_POS.clone();
-  // Pull back smoothly on tablets & portrait phones so ALL 5 houses & Post Office fit inside view!
-  const zoomFactor = Math.min(2.45, Math.max(1.0, 1.55 / Math.max(0.4, aspect)));
+  // Pull back smoothly on tablets & portrait phones so ALL 5 houses & Post Office fit comfortably!
+  const zoomFactor = Math.min(2.85, Math.max(1.0, 1.82 / Math.max(0.38, aspect)));
   return new THREE.Vector3(
     0.4,
     DEFAULT_TARGET.y + (DEFAULT_CAM_POS.y - DEFAULT_TARGET.y) * (0.9 + zoomFactor * 0.48),
