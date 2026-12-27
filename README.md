@@ -3,6 +3,13 @@
 A cosy, golden-hour **3D storybook cat village** study tracker built with plain HTML, CSS, JavaScript ES modules, and **offline Three.js (`0.169.0`)**.
 Everything runs **100% locally** with **no backend, no API keys, and no external network requests** (even Three.js and the rounded `Fredoka` font are bundled in `assets/`).
 
+## Live Demo
+
+- **Render:** https://purrfect-city.onrender.com
+- **GitHub Pages:** https://dhruthimpatel-svg.github.io/purrfect-city/
+
+*(Tip: on your first visit, open **Manage → Load sample semester** to explore the full 5-house village right away!)*
+
 ## How to run
 
 Because browsers block ES modules over `file://`, run the included zero-dependency local server on port `4173`:
