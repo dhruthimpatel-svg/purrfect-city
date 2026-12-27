@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Purrfect City — Study Tracker</title>
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/layout.css" />
+    <link rel="stylesheet" href="./styles/components.css" />
+    <link rel="stylesheet" href="./styles/city.css" />
+    <link rel="stylesheet" href="./styles/city3d.css" />
+    <link rel="stylesheet" href="./styles/checklist.css" />
+    <link rel="stylesheet" href="./styles/notebook.css" />
+    <link rel="stylesheet" href="./styles/subtopics.css" />
+    <link rel="stylesheet" href="./styles/relax.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./assets/vendor/three/three.module.min.js",
+          "three/addons/": "./assets/vendor/three/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-icon" id="brand-icon" aria-hidden="true"></span>
+          <div>
+            <h1 class="brand-title">Purrfect City</h1>
+            <p class="brand-sub">Cosy storybook study tracker</p>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Views">
+          <button type="button" class="nav-tab is-active" role="tab" aria-selected="true" data-tab="city3d">3D City</button>
+          <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="city">2D City</button>
+          <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="manage">Manage</button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" id="open-today-btn" class="btn header-quick-btn">Today</button>
+          <button type="button" id="open-po-btn" class="btn header-quick-btn">
+            Post Office<span id="po-header-badge" class="header-badge-dot is-zero">0</span>
+          </button>
+          <label class="sr-only" for="semester-select">Active semester</label>
+          <select id="semester-select" class="select semester-select" aria-label="Active semester"></select>
+          <button type="button" id="open-log-btn" class="btn btn-primary">
+            <span class="btn-paw" aria-hidden="true" id="log-btn-paw"></span>
+            Quick log <kbd class="kbd">L</kbd>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app-main" class="app-main" aria-live="polite"></main>
+
+    <!-- Accessible Quick Log Modal -->
+    <div id="log-modal" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+        <div class="modal-header">
+          <h2 id="log-modal-title" class="pixel-heading">Quick Study Log</h2>
+          <button type="button" class="btn btn-ghost btn-icon" data-close-modal="log-modal" aria-label="Close quick log">✕</button>
+        </div>
+        <form id="log-form" class="form-stack"></form>
+      </div>
+    </div>
+
+    <!-- Post Office Checklist Board Modal -->
+    <div id="post-office-modal" class="modal-backdrop" hidden>
+      <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="post-office-title">
+        <div class="modal-header">
+          <h2 id="post-office-title" class="pixel-heading">Post Office · Pip's Board</h2>
+          <button type="button" class="btn btn-ghost btn-icon" data-close-modal="post-office-modal" aria-label="Close Post Office">✕</button>
+        </div>
+        <div id="post-office-body" class="form-stack"></div>
+      </div>
+    </div>
+
+    <!-- Subject Letter-Style Notebook Modal -->
+    <div id="notebook-modal" class="modal-backdrop" hidden>
+      <div class="modal-card nb-modal-card" role="dialog" aria-modal="true" aria-labelledby="notebook-modal-title">
+        <div class="modal-header">
+          <h2 id="notebook-modal-title" class="pixel-heading nb-ribbon-title">Subject Notebook</h2>
+          <button type="button" class="btn btn-ghost btn-icon" data-close-modal="notebook-modal" aria-label="Close Notebook">✕</button>
+        </div>
+        <div id="notebook-modal-body" class="form-stack"></div>
+      </div>
+    </div>
+
+    <!-- Letter-Style Module Subtopic Checklist Modal -->
+    <div id="subtopics-modal" class="modal-backdrop" hidden>
+      <div class="modal-card st-modal-card" role="dialog" aria-modal="true" aria-labelledby="subtopics-modal-title">
+        <div class="modal-header">
+          <h2 id="subtopics-modal-title" class="pixel-heading nb-ribbon-title">Chapter Subtopics</h2>
+          <button type="button" class="btn btn-ghost btn-icon" data-close-modal="subtopics-modal" aria-label="Close subtopics">✕</button>
+        </div>
+        <div id="subtopics-modal-body" class="form-stack"></div>
+      </div>
+    </div>
+
+    <!-- Reusable Edit / Confirm / Import Preview Modal -->
+    <div id="dialog-modal" class="modal-backdrop" hidden>
+      <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="dialog-modal-title">
+        <div class="modal-header">
+          <h2 id="dialog-modal-title" class="pixel-heading">Confirm</h2>
+          <button type="button" class="btn btn-ghost btn-icon" data-close-modal="dialog-modal" aria-label="Close dialog">✕</button>
+        </div>
+        <div id="dialog-modal-body" class="form-stack"></div>
+      </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

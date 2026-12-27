@@ -1,0 +1,246 @@
+/* Stage 2: Cosy pixel neighbourhood city view */
+
+.city-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+/* Mayor Cat Corner */
+.mayor-banner {
+  background: linear-gradient(180deg, #dceeff 0%, #f5efe6 64%, #d3e6c5 64%, #c6ddb4 100%);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 1rem 1.2rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.mayor-avatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  background: rgba(255, 253, 249, 0.75);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.mayor-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 0.95rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.mayor-name {
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  color: var(--pastel-blush-dark);
+  margin: 0 0 0.25rem;
+}
+
+.mayor-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.mayor-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-top: 0.55rem;
+}
+
+/* Neighbourhood header bar */
+.city-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.legend-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1.5px solid var(--border);
+}
+
+.legend-swatch.is-done { background: var(--pastel-mint); }
+.legend-swatch.is-progress { background: var(--pastel-butter); }
+.legend-swatch.is-none { background: #b7e0bd; opacity: 0.75; }
+
+/* District blocks */
+.districts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.15rem;
+}
+
+.district-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.district-banner {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.district-banner[data-colour='lavender'] { background: var(--pastel-lavender); }
+.district-banner[data-colour='peach'] { background: var(--pastel-peach); }
+.district-banner[data-colour='mint'] { background: var(--pastel-mint); }
+.district-banner[data-colour='sky'] { background: var(--pastel-sky); }
+.district-banner[data-colour='butter'] { background: var(--pastel-butter); }
+.district-banner[data-colour='blush'] { background: var(--pastel-blush); }
+
+.district-name {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+}
+
+.district-sub {
+  font-size: 0.75rem;
+  margin-top: 0.12rem;
+  color: var(--text);
+  opacity: 0.85;
+}
+
+/* Meadow ground holding the cat houses */
+.district-meadow {
+  flex: 1;
+  background: linear-gradient(180deg, #f3f9f3 0%, #e4f4e6 55%, #d6edd8 100%);
+  padding: 0.85rem 0.8rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.plots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 0.65rem;
+}
+
+.plot-tile {
+  background: rgba(255, 253, 249, 0.72);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.3rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+  transition: transform 100ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.plot-tile:hover {
+  transform: translateY(-2px);
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.plot-tile:active {
+  transform: translateY(0);
+}
+
+.plot-tile.is-done {
+  background: rgba(255, 253, 249, 0.88);
+  border-color: rgba(92, 67, 82, 0.25);
+}
+
+.plot-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.sprite {
+  display: block;
+}
+
+.district-empty {
+  text-align: center;
+  padding: 1rem 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Detail dialog sprite preview */
+.detail-preview {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: linear-gradient(180deg, #f3f9f3 0%, #ddf1e0 100%);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+}
+
+@media (max-width: 560px) {
+  .districts-grid {
+    grid-template-columns: 1fr;
+  }
+  .mayor-banner {
+    padding: 0.85rem;
+  }
+  .mayor-avatar {
+    width: 68px;
+    height: 68px;
+  }
+  .mayor-avatar .sprite-mayor {
+    width: 60px;
+    height: 60px;
+  }
+}

@@ -1,0 +1,266 @@
+/* Post Office Checklist Board, Today Due-Soon Modal & Star Burst FX */
+
+.po-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 0.2rem;
+  margin-bottom: 0.85rem;
+}
+
+.po-tab {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  padding: 0.34rem 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.po-tab.is-active {
+  background: var(--pastel-butter);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.po-count-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.04rem 0.42rem;
+  border-radius: 999px;
+  background: #f28b78;
+  color: #3d1912;
+}
+
+.po-count-pill.is-zero {
+  background: var(--status-done-bg);
+  color: var(--status-done-fg);
+}
+
+.po-add-card {
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 0.75rem 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.po-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.po-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  background: var(--surface);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+}
+
+.po-item.is-overdue {
+  background: #fff0ee;
+  border-color: #d97a6e;
+}
+
+.po-item.is-due-today {
+  background: #fff8e4;
+  border-color: #d6a449;
+}
+
+.po-item.is-done {
+  background: var(--surface-soft);
+  opacity: 0.78;
+}
+
+.po-item.is-done .po-item-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.po-check-btn {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: #fff;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-top: 2px;
+  padding: 0;
+}
+
+.po-check-btn:hover {
+  border-color: #5b9c67;
+  background: #ecf7ee;
+}
+
+.po-check-btn.is-checked {
+  background: #6db37a;
+  border-color: #467d50;
+}
+
+.po-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.po-item-title {
+  font-weight: 600;
+  font-size: 0.92rem;
+  word-break: break-word;
+}
+
+.po-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.22rem;
+  font-size: 0.76rem;
+}
+
+.po-due-badge {
+  font-weight: 600;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--border-soft);
+}
+
+.po-due-badge.is-overdue {
+  background: #f5b9b0;
+  color: #5c1f18;
+  border-color: #cc6d62;
+}
+
+.po-due-badge.is-today {
+  background: #fde49b;
+  color: #5c4308;
+  border-color: #cc9e35;
+}
+
+.po-item-note {
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.po-item-actions {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.po-completed-section {
+  margin-top: 1rem;
+  border-top: 1.5px dashed var(--border-soft);
+  padding-top: 0.75rem;
+}
+
+.po-completed-toggle {
+  background: none;
+  border: 0;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.2rem 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.po-completed-toggle:hover {
+  color: var(--text);
+}
+
+/* Header Today & Post Office compact buttons */
+.header-quick-btn {
+  position: relative;
+  font-size: 0.8rem;
+  padding: 0.38rem 0.78rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.header-badge-dot {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.04rem 0.38rem;
+  border-radius: 999px;
+  background: #f28b78;
+  color: #3d1912;
+  margin-left: 0.25rem;
+}
+
+.header-badge-dot.is-zero {
+  display: none;
+}
+
+/* Star burst FX on ticking a checklist item! */
+.star-burst-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  overflow: hidden;
+}
+
+.star-particle {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: starBurstPop 680ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes starBurstPop {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(160deg);
+  }
+}
+
+.modal-wide {
+  max-width: 620px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-particle {
+    display: none;
+  }
+}

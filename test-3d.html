@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Purrfect City — 3D Test Scene</title>
+    <link rel="stylesheet" href="./styles/test3d.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./assets/vendor/three/three.module.min.js",
+          "three/addons/": "./assets/vendor/three/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="scene-root" aria-label="Interactive 3D Purrfect City test neighbourhood"></div>
+
+    <header class="hud-top">
+      <div class="hud-pill">
+        <div class="brand-row">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <div>
+            <h1 class="hud-title">Purrfect City · 3D Test</h1>
+            <p class="hud-sub">Data Structures Neighbourhood · Resident Cat: Mochi</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="btn" id="reset-cam-btn">Reset view</button>
+        <button type="button" class="btn" id="motion-toggle-btn" aria-pressed="false">Motion: On</button>
+        <a class="btn" href="./index.html">Back to 2D app</a>
+      </div>
+    </header>
+
+    <div class="hud-bottom">
+      <div class="hud-hints">
+        <div class="focus-row" role="group" aria-label="Inspect neighbourhood items">
+          <button type="button" class="btn btn-chip" data-focus="cat">Mochi (Cat)</button>
+          <button type="button" class="btn btn-chip" data-focus="cushion">Cushion (Not started)</button>
+          <button type="button" class="btn btn-chip" data-focus="box">Box (In progress)</button>
+          <button type="button" class="btn btn-chip" data-focus="house">Cat cottage (Done)</button>
+        </div>
+        <div class="hint-text">Drag to rotate · Scroll to zoom · Right-drag or WASD to move · Click Mochi or any unit</div>
+      </div>
+
+      <aside class="detail-card" id="detail-card" role="dialog" aria-live="polite" aria-labelledby="detail-title" hidden>
+        <div class="detail-head">
+          <div>
+            <h2 class="detail-title" id="detail-title">Item</h2>
+            <span class="detail-badge" id="detail-badge" data-kind="cat">Cat</span>
+          </div>
+          <button type="button" class="btn-close" id="detail-close-btn" aria-label="Close details">✕</button>
+        </div>
+        <p class="detail-body" id="detail-body"></p>
+        <div class="detail-actions">
+          <button type="button" class="btn btn-primary" id="detail-log-btn">+ Log study</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./js/city3d/testScene.js"></script>
+  </body>
+</html>

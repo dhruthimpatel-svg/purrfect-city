@@ -1,0 +1,63 @@
+/* Bundled offline rounded storybook font (SIL Open Font License — see assets/fonts/Fredoka-OFL.txt) */
+@font-face {
+  font-family: 'Fredoka';
+  src: url('../assets/fonts/Fredoka.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Soft rounded storybook fonts */
+  --font-display: 'Fredoka', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-pixel: var(--font-display);
+  --font-body: 'Fredoka', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Warm golden-hour storybook palette */
+  --bg-page: #faf3e8;
+  --bg-pattern: #f0e4d2;
+  --surface: #fffcf7;
+  --surface-soft: #f7efe3;
+  --border: rgba(94, 67, 50, 0.24);
+  --border-soft: rgba(94, 67, 50, 0.14);
+  --text: #46342a;
+  --text-muted: #7b6254;
+  --shadow-pixel: rgba(88, 60, 42, 0.1);
+
+  /* Accent */
+  --accent: #e89b7e;
+  --accent-hover: #df8969;
+  --accent-text: #3f2217;
+  --danger: #f0b0aa;
+  --danger-dark: #9e3d49;
+  --focus: #6e88c9;
+
+  /* Subject neighbourhood pastels */
+  --pastel-lavender: #dfd4f5;
+  --pastel-lavender-dark: #7562b0;
+  --pastel-peach: #f9d8c4;
+  --pastel-peach-dark: #b86a4c;
+  --pastel-mint: #cde8c7;
+  --pastel-mint-dark: #4b7d4e;
+  --pastel-sky: #cfe0f0;
+  --pastel-sky-dark: #4a7199;
+  --pastel-butter: #f9eab8;
+  --pastel-butter-dark: #9e7e28;
+  --pastel-blush: #f5d1da;
+  --pastel-blush-dark: #ab5670;
+
+  /* Status tokens */
+  --status-none-bg: #f1e8df;
+  --status-none-fg: #755e50;
+  --status-progress-bg: #fcebb8;
+  --status-progress-fg: #755712;
+  --status-done-bg: #d4e8c4;
+  --status-done-fg: #2f5c2d;
+
+  /* Soft rounded sizing */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --max-width: 1160px;
+  --shadow: 0 8px 24px rgba(88, 60, 42, 0.11);
+  --shadow-sm: 0 3px 10px rgba(88, 60, 42, 0.1);
+}
