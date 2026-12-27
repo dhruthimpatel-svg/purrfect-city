@@ -26,11 +26,24 @@ let state = createEmptyState();
 let loadWarning = null;
 const listeners = new Set();
 
+function seedDefaultVillage() {
+  const next = createEmptyState();
+  const sample = buildSampleSemester(1);
+  next.semesters.push(sample.semester);
+  next.subjects.push(...sample.subjects);
+  next.units.push(...sample.units);
+  next.logs = [...sample.logs];
+  next.settings.activeSemesterId = sample.semester.id;
+  next.settings.lastSubjectId = sample.subjects[0].id;
+  return next;
+}
+
 function loadInitialState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      state = createEmptyState();
+      state = seedDefaultVillage();
+      persist();
       return;
     }
     const parsed = JSON.parse(raw);
@@ -41,6 +54,17 @@ function loadInitialState() {
       return;
     }
     state = result.data;
+    // Also populate the 5-house sample village if a fresh visitor previously opened an empty state
+    if (
+      state.semesters.length === 0 &&
+      state.subjects.length === 0 &&
+      state.logs.length === 0 &&
+      state.tasks.length === 0 &&
+      state.notebookEntries.length === 0
+    ) {
+      state = seedDefaultVillage();
+      persist();
+    }
   } catch (err) {
     loadWarning = 'Saved data in browser storage was unreadable. Starting fresh.';
     state = createEmptyState();
