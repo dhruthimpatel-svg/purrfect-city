@@ -184,8 +184,11 @@ export function buildSubjectVisualMap(subjects) {
         };
     }
     usedNames.add(chosen.name);
+    const customCatName =
+      typeof sub.catName === 'string' && sub.catName.trim() ? sub.catName.trim() : null;
+    const cat = customCatName ? { ...chosen, name: customCatName } : chosen;
     const roof = ROOF_STYLES[sub.colour] || ROOF_STYLES.peach;
-    map.set(sub.id, { cat: chosen, roof });
+    map.set(sub.id, { cat, roof });
   });
 
   return map;

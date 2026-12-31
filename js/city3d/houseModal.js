@@ -16,6 +16,7 @@ import {
   updateUnit,
 } from '../store.js';
 import { escapeHtml, openConfirmDialog, openDialog, showToast } from '../ui.js';
+import { buildSubjectVisualMap } from './catRoster.js';
 
 function renderColourSwatches(selected) {
   return `
@@ -77,6 +78,11 @@ export function openAddHouseModal({ onCreated } = {}) {
         </div>
 
         <div class="field">
+          <label for="house-cat-name">Resident cat name (optional)</label>
+          <input id="house-cat-name" class="input" type="text" placeholder="Leave blank for a surprise cat name" maxlength="32" />
+        </div>
+
+        <div class="field">
           <span class="field-label">Cottage &amp; neighbourhood colour</span>
           ${renderColourSwatches(defaultColour)}
         </div>
@@ -120,6 +126,7 @@ export function openAddHouseModal({ onCreated } = {}) {
           }
 
           const name = bodyEl.querySelector('#house-subject-name').value;
+          const catName = bodyEl.querySelector('#house-cat-name')?.value || null;
           const examDate = bodyEl.querySelector('#house-exam-date').value || null;
           const colour = bodyEl.querySelector('input[name="house-colour"]:checked')?.value || 'peach';
           const chapters = Array.from(bodyEl.querySelectorAll('[data-chapter-input]')).map((inp) =>
@@ -130,7 +137,7 @@ export function openAddHouseModal({ onCreated } = {}) {
             throw new Error('Please enter a name for all 5 chapters.');
           }
 
-          const subject = addSubject({ semesterId: sem.id, name, examDate, colour });
+          const subject = addSubject({ semesterId: sem.id, name, catName, examDate, colour });
           for (const title of chapters) {
             addUnit({ subjectId: subject.id, title });
           }
@@ -154,6 +161,8 @@ export function openEditHouseModal({ subject, onUpdated, onDeleted } = {}) {
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 
   const extraCount = Math.max(0, realUnits.length - 5);
+  const semSubjects = state.subjects.filter((s) => s.semesterId === subject.semesterId);
+  const currentCatName = buildSubjectVisualMap(semSubjects).get(subject.id)?.cat?.name || '';
 
   openDialog({
     title: `Edit ${subject.name}`,
@@ -178,6 +187,11 @@ export function openEditHouseModal({ subject, onUpdated, onDeleted } = {}) {
             <label for="edit-house-exam">Exam date (optional)</label>
             <input id="edit-house-exam" class="input" type="date" value="${escapeHtml(subject.examDate || '')}" />
           </div>
+        </div>
+
+        <div class="field">
+          <label for="edit-house-cat-name">Resident cat name</label>
+          <input id="edit-house-cat-name" class="input" type="text" value="${escapeHtml(subject.catName || currentCatName)}" maxlength="32" placeholder="e.g. Mochi" />
         </div>
 
         <div class="field">
@@ -241,10 +255,11 @@ export function openEditHouseModal({ subject, onUpdated, onDeleted } = {}) {
         errBox.hidden = true;
         try {
           const name = bodyEl.querySelector('#edit-house-name').value;
+          const catName = bodyEl.querySelector('#edit-house-cat-name')?.value.trim() || null;
           const examDate = bodyEl.querySelector('#edit-house-exam').value || null;
           const colour = bodyEl.querySelector('input[name="house-colour"]:checked')?.value || subject.colour;
 
-          updateSubject(subject.id, { name, examDate, colour });
+          updateSubject(subject.id, { name, catName, examDate, colour });
 
           bodyEl.querySelectorAll('[data-edit-chapter-idx]').forEach((inp) => {
             const title = inp.value.trim();

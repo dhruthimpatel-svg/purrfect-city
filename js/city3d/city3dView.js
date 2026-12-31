@@ -16,7 +16,7 @@ import {
   getState,
   updateRelaxBook,
 } from '../store.js';
-import { escapeHtml, openDialog, showToast } from '../ui.js';
+import { escapeHtml, openDialog, showSaveStatus, showToast } from '../ui.js';
 import { openQuickLogModal } from '../views/logModal.js';
 import { openSubjectNotebookModal } from '../views/notebookModal.js';
 import { openPostOfficeModal, spawnStarBurst } from '../views/postOfficeModal.js';
@@ -84,7 +84,8 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
 
   const prefs = loadCity3DPrefs();
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let reducedMotion = motionQuery.matches;
+  let reducedMotion =
+    typeof prefs.reducedMotion === 'boolean' ? prefs.reducedMotion : motionQuery.matches;
 
   const subjects = activeSemester
     ? state.subjects.filter((s) => s.semesterId === activeSemester.id)
@@ -97,6 +98,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
   // --- SHOP INTERIOR MODE (Cat Café, Fish Bakery, Yarn Store, Bookshop) ---
   if (currentMode === 'shop' && currentShopKey === 'bakery') {
     const prefsBakeryKey = 'purrfectCity:bakery';
+    const prefsBakeryDraftKey = 'purrfectCity:bakeryDraft';
     const loadShelf = () => {
       try {
         const raw = localStorage.getItem(prefsBakeryKey);
@@ -108,18 +110,31 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
     const saveShelf = (list) => {
       try {
         localStorage.setItem(prefsBakeryKey, JSON.stringify(list.slice(-6)));
+        showSaveStatus(true);
       } catch {
-        // ignore storage errors
+        showSaveStatus(false, '⚠ Could not save cupcake shelf! Storage may be full or blocked.');
+      }
+    };
+    const loadDraft = () => {
+      const def = { liner: 'blush', frosting: 'strawberry', sprinkles: 'rainbow', topper: 'catears' };
+      try {
+        const raw = localStorage.getItem(prefsBakeryDraftKey);
+        return raw ? { ...def, ...JSON.parse(raw) } : def;
+      } catch {
+        return def;
+      }
+    };
+    const saveDraft = (draft) => {
+      try {
+        localStorage.setItem(prefsBakeryDraftKey, JSON.stringify(draft));
+        showSaveStatus(true);
+      } catch {
+        showSaveStatus(false, '⚠ Could not save cupcake design! Storage may be full or blocked.');
       }
     };
 
     const shelf = loadShelf();
-    const currentCupcake = {
-      liner: 'blush',
-      frosting: 'strawberry',
-      sprinkles: 'rainbow',
-      topper: 'catears',
-    };
+    const currentCupcake = loadDraft();
 
     root.innerHTML = `
       <section class="city3d-stage" aria-label="Fish Bakery Cupcake Decorator">
@@ -202,7 +217,10 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
     });
     activeShopInterior = bakeryEng;
 
-    const refresh = () => bakeryEng?.setCupcakeConfig(currentCupcake);
+    const refresh = () => {
+      saveDraft(currentCupcake);
+      bakeryEng?.setCupcakeConfig(currentCupcake);
+    };
 
     root.querySelectorAll('[data-bk-liner]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -582,7 +600,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
 
   // --- SHOP INTERIOR MODE (Sunlit Garden Pool) ---
   if (currentMode === 'shop' && currentShopKey === 'pool') {
-    let floatieOn = true;
+    let floatieOn = Boolean(loadCity3DPrefs().poolFloatie);
     const poolMutedInit = Boolean(loadCity3DPrefs().rainMuted);
 
     root.innerHTML = `
@@ -601,7 +619,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
           <div class="c3d-actions">
             <button type="button" class="c3d-btn c3d-btn-primary" id="pool-splash-btn">Splash! (Space)</button>
             <button type="button" class="c3d-btn" id="pool-toys-btn">Toss toys</button>
-            <button type="button" class="c3d-btn is-active" id="pool-floatie-btn" aria-pressed="true">Floatie: On</button>
+            <button type="button" class="c3d-btn ${floatieOn ? 'is-active' : ''}" id="pool-floatie-btn" aria-pressed="${String(floatieOn)}">Floatie: ${floatieOn ? 'On' : 'Off'}</button>
             <button type="button" class="c3d-btn ${poolMutedInit ? 'is-active' : ''}" id="pool-mute-btn" aria-pressed="${String(poolMutedInit)}">
               ${poolMutedInit ? 'Sound: Muted' : 'Sound: On'}
             </button>
@@ -632,6 +650,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
     const floatieBtn = root.querySelector('#pool-floatie-btn');
     floatieBtn.addEventListener('click', () => {
       floatieOn = !floatieOn;
+      saveCity3DPrefs({ poolFloatie: floatieOn });
       poolEng?.setFloatieVisible(floatieOn);
       floatieBtn.textContent = `Floatie: ${floatieOn ? 'On' : 'Off'}`;
       floatieBtn.setAttribute('aria-pressed', String(floatieOn));
@@ -640,9 +659,8 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
 
     const pMuteBtn = root.querySelector('#pool-mute-btn');
     pMuteBtn.addEventListener('click', () => {
-      const cur = loadCity3DPrefs();
-      const next = !cur.rainMuted;
-      saveCity3DPrefs({ ...cur, rainMuted: next });
+      const next = !loadCity3DPrefs().rainMuted;
+      saveCity3DPrefs({ rainMuted: next });
       setRainAudioMuted(next);
       poolEng?.setMuted(next);
       pMuteBtn.textContent = next ? 'Sound: Muted' : 'Sound: On';
@@ -653,6 +671,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
     const pMotionBtn = root.querySelector('#pool-motion-btn');
     pMotionBtn.addEventListener('click', () => {
       reducedMotion = !reducedMotion;
+      saveCity3DPrefs({ reducedMotion });
       poolEng?.setReducedMotion(reducedMotion);
       pMotionBtn.textContent = `Motion: ${reducedMotion ? 'Off' : 'On'}`;
       pMotionBtn.setAttribute('aria-pressed', String(reducedMotion));
@@ -670,7 +689,25 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
 
   // --- SHOP INTERIOR MODE (Cat Café: brew latte art & pet purring cat) ---
   if (currentMode === 'shop' && currentShopKey === 'cafe') {
-    const cafeState = { drink: 'matcha', mug: 'cream', art: 'paw' };
+    const cafeKey = 'purrfectCity:cafe';
+    const loadCafe = () => {
+      const def = { drink: 'matcha', mug: 'cream', art: 'paw' };
+      try {
+        const raw = localStorage.getItem(cafeKey);
+        return raw ? { ...def, ...JSON.parse(raw) } : def;
+      } catch {
+        return def;
+      }
+    };
+    const saveCafe = (cfg) => {
+      try {
+        localStorage.setItem(cafeKey, JSON.stringify(cfg));
+        showSaveStatus(true);
+      } catch {
+        showSaveStatus(false, '⚠ Could not save café drink! Storage may be full or blocked.');
+      }
+    };
+    const cafeState = loadCafe();
     const cafeMutedInit = Boolean(loadCity3DPrefs().rainMuted);
 
     root.innerHTML = `
@@ -757,6 +794,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
     root.querySelectorAll('[data-cafe-drink]').forEach((btn) => {
       btn.addEventListener('click', () => {
         cafeState.drink = btn.dataset.cafeDrink;
+        saveCafe(cafeState);
         root.querySelectorAll('[data-cafe-drink]').forEach((b) => b.classList.toggle('is-selected', b === btn));
         cafeEng?.updateDrink(cafeState, { playSound: true });
       });
@@ -764,6 +802,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
     root.querySelectorAll('[data-cafe-mug]').forEach((btn) => {
       btn.addEventListener('click', () => {
         cafeState.mug = btn.dataset.cafeMug;
+        saveCafe(cafeState);
         root.querySelectorAll('[data-cafe-mug]').forEach((b) => b.classList.toggle('is-selected', b === btn));
         cafeEng?.updateDrink(cafeState);
       });
@@ -771,6 +810,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
     root.querySelectorAll('[data-cafe-art]').forEach((btn) => {
       btn.addEventListener('click', () => {
         cafeState.art = btn.dataset.cafeArt;
+        saveCafe(cafeState);
         root.querySelectorAll('[data-cafe-art]').forEach((b) => b.classList.toggle('is-selected', b === btn));
         cafeEng?.updateDrink(cafeState, { playSound: true });
       });
@@ -800,6 +840,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
     const cMotionBtn = root.querySelector('#cafe-motion-btn');
     cMotionBtn.addEventListener('click', () => {
       reducedMotion = !reducedMotion;
+      saveCity3DPrefs({ reducedMotion });
       cafeEng?.setReducedMotion(reducedMotion);
       cMotionBtn.textContent = `Motion: ${reducedMotion ? 'Off' : 'On'}`;
       cMotionBtn.setAttribute('aria-pressed', String(reducedMotion));
@@ -828,8 +869,9 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
     const saveScarf = (list) => {
       try {
         localStorage.setItem(scarfKey, JSON.stringify(list.slice(-14)));
+        showSaveStatus(true);
       } catch {
-        // ignore storage errors
+        showSaveStatus(false, '⚠ Could not save scarf! Storage may be full or blocked.');
       }
     };
     const rows = loadScarf();
@@ -935,6 +977,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
     const yMotionBtn = root.querySelector('#yarn-motion-btn');
     yMotionBtn.addEventListener('click', () => {
       reducedMotion = !reducedMotion;
+      saveCity3DPrefs({ reducedMotion });
       yarnEng?.setReducedMotion(reducedMotion);
       yMotionBtn.textContent = `Motion: ${reducedMotion ? 'Off' : 'On'}`;
       yMotionBtn.setAttribute('aria-pressed', String(reducedMotion));
@@ -1241,6 +1284,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
     const motionBtn = root.querySelector('#c3d-motion-btn');
     motionBtn.addEventListener('click', () => {
       reducedMotion = !reducedMotion;
+      saveCity3DPrefs({ reducedMotion });
       interior.setReducedMotion(reducedMotion);
       motionBtn.textContent = `Motion: ${reducedMotion ? 'Off' : 'On'}`;
       motionBtn.setAttribute('aria-pressed', String(reducedMotion));
@@ -1599,6 +1643,7 @@ export function renderCity3DView(root, { onSwitchTab, preserveCamera = false }) 
   const motionBtn = root.querySelector('#c3d-motion-btn');
   motionBtn.addEventListener('click', () => {
     reducedMotion = !reducedMotion;
+    saveCity3DPrefs({ reducedMotion });
     engine.setReducedMotion(reducedMotion);
     motionBtn.textContent = `Motion: ${reducedMotion ? 'Off' : 'On'}`;
     motionBtn.setAttribute('aria-pressed', String(reducedMotion));

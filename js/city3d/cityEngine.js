@@ -29,6 +29,7 @@ import {
 import { createPlayerPinkCat } from './playerCat.js';
 import { createRoamWorld, playSoftMeow } from './roamWorld.js';
 import { createGlowTexture } from './textures.js';
+import { showSaveStatus } from '../ui.js';
 import {
   createFishFountain,
   createNeighbourhoodPad,
@@ -45,26 +46,43 @@ import {
 const PREFS_KEY = 'purrfectCity:prefs';
 
 export function loadCity3DPrefs() {
+  const defaults = {
+    lowDetail: false,
+    rainOn: false,
+    rainMuted: false,
+    catMode: 'visit',
+    reducedMotion: null,
+    poolFloatie: true,
+  };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
-    if (!raw) return { lowDetail: false, rainOn: false, rainMuted: false, catMode: 'visit' };
+    if (!raw) return defaults;
     const parsed = JSON.parse(raw);
     return {
       lowDetail: Boolean(parsed?.lowDetail),
       rainOn: Boolean(parsed?.rainOn),
       rainMuted: Boolean(parsed?.rainMuted),
       catMode: parsed?.catMode === 'roam' ? 'roam' : 'visit',
+      reducedMotion:
+        typeof parsed?.reducedMotion === 'boolean' ? parsed.reducedMotion : null,
+      poolFloatie:
+        typeof parsed?.poolFloatie === 'boolean' ? parsed.poolFloatie : true,
     };
   } catch {
-    return { lowDetail: false, rainOn: false, rainMuted: false, catMode: 'visit' };
+    return defaults;
   }
 }
 
-export function saveCity3DPrefs(prefs) {
+export function saveCity3DPrefs(patch) {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    // ignore optional prefs storage errors
+    const merged = { ...loadCity3DPrefs(), ...(patch || {}) };
+    localStorage.setItem(PREFS_KEY, JSON.stringify(merged));
+    showSaveStatus(true);
+    return true;
+  } catch (err) {
+    console.error('Purrfect City failed to save preferences:', err);
+    showSaveStatus(false, '⚠ Could not save settings! Browser storage may be full or blocked.');
+    return false;
   }
 }
 

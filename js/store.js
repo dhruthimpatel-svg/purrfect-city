@@ -21,6 +21,7 @@ import {
 import { buildSampleSemester } from './seed.js';
 import { BOOK_COVER_THEMES, BOOK_STATUSES, cloneDefaultBooks } from './city3d/bookData.js';
 import { isValidDateKey, nowLocalISO } from './time.js';
+import { showSaveStatus } from './ui.js';
 
 let state = createEmptyState();
 let loadWarning = null;
@@ -35,6 +36,7 @@ function seedDefaultVillage() {
   next.logs = [...sample.logs];
   next.settings.activeSemesterId = sample.semester.id;
   next.settings.lastSubjectId = sample.subjects[0].id;
+  next.settings.hasSeeded = true;
   return next;
 }
 
@@ -43,7 +45,7 @@ function loadInitialState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       state = seedDefaultVillage();
-      persist();
+      persist({ silentStatus: true });
       return;
     }
     const parsed = JSON.parse(raw);
@@ -54,8 +56,10 @@ function loadInitialState() {
       return;
     }
     state = result.data;
-    // Also populate the 5-house sample village if a fresh visitor previously opened an empty state
+    // Only auto-seed when the user has NEVER seeded/edited before and everything is empty.
+    // Once hasSeeded is true, sample data will NEVER overwrite or resurrect over user data!
     if (
+      !state.settings.hasSeeded &&
       state.semesters.length === 0 &&
       state.subjects.length === 0 &&
       state.logs.length === 0 &&
@@ -63,7 +67,10 @@ function loadInitialState() {
       state.notebookEntries.length === 0
     ) {
       state = seedDefaultVillage();
-      persist();
+      persist({ silentStatus: true });
+    } else if (!state.settings.hasSeeded) {
+      state.settings.hasSeeded = true;
+      persist({ silentStatus: true });
     }
   } catch (err) {
     loadWarning = 'Saved data in browser storage was unreadable. Starting fresh.';
@@ -71,11 +78,16 @@ function loadInitialState() {
   }
 }
 
-function persist() {
+function persist({ silentStatus = false } = {}) {
   try {
+    state.settings.hasSeeded = true;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (!silentStatus) showSaveStatus(true);
+    return true;
   } catch (err) {
     console.error('Purrfect City failed to save to localStorage:', err);
+    showSaveStatus(false, '⚠ Could not save your changes! Browser storage may be full or blocked.');
+    return false;
   }
 }
 
@@ -168,7 +180,7 @@ export function deleteSemester(semesterId) {
 
 // --- Subjects (Districts) ---
 
-export function addSubject({ semesterId, name, colour, examDate }) {
+export function addSubject({ semesterId, name, catName = null, colour, examDate }) {
   const clean = (name || '').trim();
   if (!clean) throw new Error('Please enter a subject name.');
   if (!state.semesters.some((s) => s.id === semesterId)) {
@@ -178,6 +190,7 @@ export function addSubject({ semesterId, name, colour, examDate }) {
   if (cleanDate && !isValidDateKey(cleanDate)) {
     throw new Error('Please enter a valid exam date.');
   }
+  const cleanCat = typeof catName === 'string' && catName.trim() ? catName.trim() : null;
   const validColour = SUBJECT_COLOURS.some((c) => c.id === colour)
     ? colour
     : SUBJECT_COLOURS[state.subjects.length % SUBJECT_COLOURS.length].id;
@@ -186,6 +199,7 @@ export function addSubject({ semesterId, name, colour, examDate }) {
     id: createId('sub'),
     semesterId,
     name: clean,
+    catName: cleanCat,
     colour: validColour,
     examDate: cleanDate,
     createdAt: nowLocalISO(),
@@ -196,7 +210,7 @@ export function addSubject({ semesterId, name, colour, examDate }) {
   return subject;
 }
 
-export function updateSubject(subjectId, { name, colour, examDate }) {
+export function updateSubject(subjectId, { name, catName, colour, examDate }) {
   const subject = state.subjects.find((s) => s.id === subjectId);
   if (!subject) throw new Error('Subject not found.');
   const clean = (name ?? subject.name).trim();
@@ -206,6 +220,9 @@ export function updateSubject(subjectId, { name, colour, examDate }) {
     throw new Error('Please enter a valid exam date.');
   }
   subject.name = clean;
+  if (catName !== undefined) {
+    subject.catName = typeof catName === 'string' && catName.trim() ? catName.trim() : null;
+  }
   if (colour && SUBJECT_COLOURS.some((c) => c.id === colour)) {
     subject.colour = colour;
   }

@@ -59,6 +59,36 @@ export function showToast(message, durationMs = 2600) {
   }, durationMs);
 }
 
+let saveStatusTimer = null;
+/**
+ * Subtle persistent-feeling "Saved ✓" badge, or loud warning banner if localStorage fails.
+ */
+export function showSaveStatus(ok, customMessage) {
+  const el = document.getElementById('save-status');
+  if (!el) {
+    if (!ok) showToast(customMessage || 'Warning: could not save changes to browser storage!', 6000);
+    return;
+  }
+  if (saveStatusTimer) {
+    clearTimeout(saveStatusTimer);
+    saveStatusTimer = null;
+  }
+  if (ok) {
+    el.textContent = customMessage || 'Saved ✓';
+    el.classList.remove('is-error');
+    el.classList.add('is-visible');
+    el.setAttribute('role', 'status');
+    saveStatusTimer = setTimeout(() => {
+      el.classList.remove('is-visible');
+    }, 1800);
+  } else {
+    el.textContent =
+      customMessage || '⚠ Could not save! Storage may be full or blocked.';
+    el.classList.add('is-error', 'is-visible');
+    el.setAttribute('role', 'alert');
+  }
+}
+
 const focusReturnMap = new Map();
 
 export function openModal(modalId) {

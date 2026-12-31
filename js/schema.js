@@ -46,6 +46,7 @@ export function createEmptyState() {
       activeSemesterId: null,
       lastSubjectId: null,
       skyMode: 'auto',
+      hasSeeded: false,
     },
     semesters: [],
     subjects: [],
@@ -192,6 +193,7 @@ export function validateImportData(raw) {
       id: sub.id,
       semesterId: sub.semesterId,
       name: sub.name.trim(),
+      catName: typeof sub.catName === 'string' && sub.catName.trim() ? sub.catName.trim() : null,
       colour: sub.colour && COLOUR_IDS.has(sub.colour) ? sub.colour : 'lavender',
       examDate: sub.examDate ? sub.examDate : null,
       createdAt: isValidTimestamp(sub.createdAt) ? sub.createdAt : nowLocalISO(),
@@ -331,6 +333,7 @@ export function validateImportData(raw) {
   const skyMode = ['auto', 'day', 'night'].includes(rawSettings.skyMode)
     ? rawSettings.skyMode
     : 'auto';
+  const hasSeeded = Boolean(rawSettings.hasSeeded);
 
   const unlockedCatIds = Array.isArray(raw.unlockedCatIds)
     ? Array.from(new Set(['mayor-mochi', ...raw.unlockedCatIds.filter(isNonEmptyString)]))
@@ -447,7 +450,7 @@ export function validateImportData(raw) {
 
   const data = {
     version: SCHEMA_VERSION,
-    settings: { activeSemesterId, lastSubjectId, skyMode },
+    settings: { activeSemesterId, lastSubjectId, skyMode, hasSeeded },
     semesters,
     subjects,
     units,

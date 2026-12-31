@@ -255,3 +255,39 @@ body {
     padding: 0.8rem 0.8rem 2rem;
   }
 }
+
+/* Auto-save status badge ("Saved ✓" or loud warning if storage fails) */
+.save-status {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  z-index: 60;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(215, 240, 222, 0.96);
+  color: #215734;
+  border: 1.5px solid #5fa476;
+  box-shadow: 0 6px 18px rgba(42, 68, 50, 0.16);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.save-status.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.save-status.is-error {
+  pointer-events: auto;
+  background: #ffe1dc;
+  color: #7d1e1e;
+  border-color: #c94848;
+  font-size: 0.84rem;
+  padding: 8px 14px;
+  box-shadow: 0 8px 24px rgba(125, 30, 30, 0.24);
+}
